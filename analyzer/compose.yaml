@@ -1,0 +1,26 @@
+services:
+  realtime-analyzer:
+    image: amenazas-v2:cpu
+    build: .
+    container_name: amenazas-v2-realtime
+    devices:
+      - /dev/snd:/dev/snd
+    environment:
+      AUDIO_DEVICE_INDEX: "${AUDIO_DEVICE_INDEX:-4}"
+      HOST_UID: "0"
+      HOST_GID: "0"
+      XDG_CACHE_HOME: /tmp
+      NUM_WORKERS: "1"
+      TORCH_NUM_THREADS: "1"
+      EVIDENCE_DIR: /Downloads/evidence
+      FIFO_PIPE_PATH: /Downloads/pipe_monitor
+    volumes:
+      - amenazas-v2-kaggle-cache:/opt/kagglehub_cache
+      - ./realtime-output:/Downloads
+    command: ["python3", "main_gpu.py", "--realtime"]
+    stdin_open: true
+    tty: true
+
+volumes:
+  amenazas-v2-kaggle-cache:
+    name: amenazas-v2-kaggle-cache

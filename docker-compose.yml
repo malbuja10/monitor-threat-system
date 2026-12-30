@@ -42,24 +42,36 @@ services:
 #    command: detect
 
   analyzer:
-#    build:
-#      context: ./analyzer
-#      dockerfile: Dockerfile
-#    image: bioacustic-analyzer:latest
+    build:
+      context: ./analyzer
+      dockerfile: Dockerfile
     image: ${ANALYZER_IMAGE_REF:-ghcr.io/malbuja10/monitor-threat-system/analyzer:latest}
     container_name: bioacustic-analyzer
     restart: unless-stopped
+    depends_on:
+      - monitor
     devices:
       - "/dev/snd:/dev/snd"
     volumes:
       - /var/lib/threat_system/:/var/lib/threat_system
       - /var/log/threat_evidence:/var/log/threat_evidence
-      - ${MODEL_ROOT:-/var/lib/threat_system/models}/current/perch2:/app/perch2:ro
-      - ${MODEL_ROOT:-/var/lib/threat_system/models}/current/models_assets:/app/models_assets:ro
-      - ${MODEL_ROOT:-/var/lib/threat_system/models}/current/threat_config.yaml:/app/threat_config.yaml:ro
+      - ${MODEL_ROOT:-/var/lib/threat_system/models}/current/modelos:/app/modelos:ro
+      - ${MODEL_ROOT:-/var/lib/threat_system/models}/current/threat_config_v2.json:/app/threat_config_v2.json:ro
+      - amenazas-v2-kaggle-cache:/opt/kagglehub_cache
     environment:
-      - TZ=America/Guayaquil
-      - FIFO_PIPE_PATH=/var/lib/threat_system/pipe_monitor
-      - EVIDENCE_DIR=/var/log/threat_evidence
-      - MIN_EVIDENCE_FREE_MB=256
- #   command: python3 realtime_analyzer.py
+      TZ: ${TZ:-America/Guayaquil}
+      AUDIO_DEVICE_INDEX: "${AUDIO_DEVICE_INDEX:-}"
+      XDG_CACHE_HOME: /tmp
+      NUMBA_CACHE_DIR: /tmp/numba_cache
+      NUM_WORKERS: "1"
+      TORCH_NUM_THREADS: "1"
+      MODELOS_DIR: /app/modelos
+      THREAT_CONFIG_PATH: /app/threat_config_v2.json
+      FIFO_PIPE_PATH: /var/lib/threat_system/pipe_monitor
+      EVIDENCE_DIR: /var/log/threat_evidence
+      MIN_EVIDENCE_FREE_MB: "256"
+    command: ["--realtime"]
+
+volumes:
+  amenazas-v2-kaggle-cache:
+    name: amenazas-v2-kaggle-cache

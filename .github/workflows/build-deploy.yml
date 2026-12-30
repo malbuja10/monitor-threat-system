@@ -60,7 +60,7 @@ jobs:
 
       - name: Fetch analyzer model assets from Git LFS
         if: matrix.service == 'analyzer'
-        run: git lfs pull --include="analyzer/perch2/**,analyzer/models_assets/**"
+        run: git lfs pull --include="analyzer/modelos/**"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3

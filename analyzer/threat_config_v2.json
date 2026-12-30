@@ -1,0 +1,32 @@
+{
+  "threats": {
+    "motosierra": {
+      "threshold": 0.4,
+      "min_streak": 2
+    },
+    "motocicleta": {
+      "threshold": 0.6,
+      "min_streak": 2
+    },
+    "perro": {
+      "threshold": 0.7,
+      "min_streak": 5
+    },
+    "pirotecnia": {
+      "threshold": 0.7,
+      "min_streak": 1
+    },
+    "voz_humana": {
+      "threshold": 0.6,
+      "min_streak": 3
+    },
+    "vehiculo_motorizado": {
+      "threshold": 0.6,
+      "min_streak": 4
+    },
+    "herramienta_maquinaria": {
+      "threshold": 0.6,
+      "min_streak": 5
+    }
+  }
+}
