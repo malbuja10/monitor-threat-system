@@ -971,40 +971,64 @@ def run_realtime_mode():
         raise RuntimeError("CPU model initialization failed; cannot start microphone capture.")
 
     audio = pyaudio.PyAudio()
-    configured_device = os.getenv("AUDIO_DEVICE_INDEX") or None
-    if configured_device is not None:
-        device_index = int(configured_device)
-    else:
-        device_index = int(audio.get_default_input_device_info()["index"])
-    device_info = audio.get_device_info_by_index(device_index)
-    max_channels = int(device_info.get("maxInputChannels", 0))
-    if max_channels < 1:
-        raise RuntimeError(f"Audio device {device_index} has no input channels.")
+    default_device_index = None
+    try:
+        default_device_index = int(audio.get_default_input_device_info()["index"])
+    except (OSError, IOError, KeyError, TypeError, ValueError):
+        pass
+
+    input_devices = []
+    for device_index in range(audio.get_device_count()):
+        try:
+            device_info = audio.get_device_info_by_index(device_index)
+            max_channels = int(device_info.get("maxInputChannels", 0))
+        except (OSError, IOError, KeyError, TypeError, ValueError):
+            continue
+        if max_channels > 0:
+            input_devices.append((device_index, device_info, max_channels))
+
+    if default_device_index is not None:
+        input_devices.sort(key=lambda device: device[0] != default_device_index)
 
     stream = None
+    device_index = None
+    device_info = None
     selected_rate = None
     selected_channels = None
-    for candidate_rate in (SR, 44100, 48000):
-        for channels in ((1, 2) if max_channels >= 2 else (1,)):
-            try:
-                stream = audio.open(
-                    format=pyaudio.paInt16,
-                    channels=channels,
-                    rate=candidate_rate,
-                    input=True,
-                    input_device_index=device_index,
-                    frames_per_buffer=int(candidate_rate * 0.5),
-                )
-                selected_rate = candidate_rate
-                selected_channels = channels
+    attempted_devices = []
+    for candidate_index, candidate_info, max_channels in input_devices:
+        attempted_devices.append(f"{candidate_index} ({candidate_info.get('name', 'unknown')})")
+        channel_options = (1, 2) if max_channels >= 2 else (1,)
+        for candidate_rate in (SR, 44100, 48000):
+            for channels in channel_options:
+                try:
+                    stream = audio.open(
+                        format=pyaudio.paInt16,
+                        channels=channels,
+                        rate=candidate_rate,
+                        input=True,
+                        input_device_index=candidate_index,
+                        frames_per_buffer=int(candidate_rate * 0.5),
+                    )
+                    device_index = candidate_index
+                    device_info = candidate_info
+                    selected_rate = candidate_rate
+                    selected_channels = channels
+                    break
+                except Exception:
+                    continue
+            if stream is not None:
                 break
-            except Exception:
-                continue
         if stream is not None:
             break
+
     if stream is None:
         audio.terminate()
-        raise RuntimeError(f"Could not open microphone input device {device_index}.")
+        available = ", ".join(attempted_devices) or "none"
+        raise RuntimeError(
+            "Could not open any microphone input device. "
+            f"Available input devices: {available}."
+        )
 
     buffer = deque(maxlen=100)  # up to 50 seconds of half-second chunks
     buffer_lock = threading.Lock()
