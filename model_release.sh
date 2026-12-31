@@ -107,7 +107,7 @@ case "$command" in
         if [[ "${THREAT_DEPLOYMENT_LOCK_HELD:-0}" != "1" ]]; then
             command -v flock >/dev/null || { echo "flock is required for safe deployment coordination." >&2; exit 1; }
             exec flock -x -w 300 /run/lock/threat-deployment.lock \
-                env THREAT_DEPLOYMENT_LOCK_HELD=1 "$0" "$@"
+                env THREAT_DEPLOYMENT_LOCK_HELD=1 /bin/bash "$0" "$@"
         fi
         ;;
 esac

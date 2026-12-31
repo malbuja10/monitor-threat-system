@@ -31,7 +31,7 @@ RUN pip install --no-cache-dir --upgrade pip wheel && \
 
 ENV KAGGLEHUB_CACHE=/opt/kagglehub_cache
 RUN mkdir -p /opt/kagglehub_cache && chmod -R 777 /opt/kagglehub_cache && \
-    python3 -c "import kagglehub; p=kagglehub.model_download('google/bird-vocalization-classifier/tensorFlow2/perch_v2'); print('Perch2 cached at:', p)" && \
+    python3 -c "import kagglehub; p=kagglehub.model_download('google/bird-vocalization-classifier/tensorFlow2/perch_v2_cpu'); print('Perch2 cached at:', p)" && \
     chmod -R 777 /opt/kagglehub_cache
 
 COPY . .

@@ -85,6 +85,3 @@ services:
       NUMBA_CACHE_DIR: /tmp/numba_cache
     command: ["--realtime"]
 
-volumes:
-  amenazas-v2-kaggle-cache:
-    name: amenazas-v2-kaggle-cache
