@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "release_id": "software-df82f3cdaf2f",
-  "source_commit": "df82f3cdaf2fc29b2c611db4f2f4f00b92bb677c",
+  "release_id": "software-fd399d5662d2",
+  "source_commit": "fd399d5662d2624dc51f1271eed698df8b03929c",
   "images": {
-    "monitor": "ghcr.io/malbuja10/monitor-threat-system/monitor@sha256:2258b1bc28adaa2fc71749e8fd8bf29ef3a3370573d62cddb32eda2678f5d593",
-    "analyzer": "ghcr.io/malbuja10/monitor-threat-system/analyzer@sha256:3cb96e4c86285d9c61f14457bef6da489cadc7fc037dbfaa6709faa27dd12dc4"
+    "monitor": "ghcr.io/malbuja10/monitor-threat-system/monitor@sha256:22fc190f2f0a71b5133e22966793527113a75075222a098423ebe463d2b738c6",
+    "analyzer": "ghcr.io/malbuja10/monitor-threat-system/analyzer@sha256:de571e9a62bed782b96c6b8dad65e220aae42926a467e5e890bae9fb36ac6230"
   }
 }
