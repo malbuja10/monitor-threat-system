@@ -65,7 +65,6 @@ services:
       - /var/log/threat_evidence:/var/log/threat_evidence
       - /var/lib/threat_system/models/current/modelos:/app/modelos:ro
       - /var/lib/threat_system/models/current/threat_config_v2.json:/app/threat_config_v2.json:ro
-      - amenazas-v2-kaggle-cache:/opt/kagglehub_cache
     environment:
       # Device and inference
       TZ: "${TZ:-America/Guayaquil}"
