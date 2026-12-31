@@ -17,49 +17,74 @@ services:
       - ${STEP_CA_CERT_PATH:-/home/rpi/client/monitor/certs/root_ca.crt}:/app/certs/root_ca.crt:ro
      # - /var/lib/threat_system/cetrs:/var/lib/threat_system/certs
     environment:
-      - PYTHONUNBUFFERED=1
-      - TZ=${TZ:-America/Guayaquil}
-      - DATABASE_URL=sqlite:////var/lib/threat_system/threats.db
-      - FIFO_PIPE_PATH=/var/lib/threat_system/pipe_monitor
-      - EVIDENCE_DIR=/var/log/threat_evidence
-      - STEP_CA_CERT=/app/certs/root_ca.crt
-      - STEP_CA_URL=${STEP_CA_URL:-https://dev.minkafab.com:8443}
-      - FACTORY_CLAIM_SECRET=${FACTORY_CLAIM_SECRET}
-      - ANTENNA_TYPE=${ANTENNA_TYPE:-starlink}
-      - THREAT_API_URL=${THREAT_API_URL:-https://192.168.1.88:8444/api/sincronizar}
-      - VOLTAGE_API_URL=${VOLTAGE_API_URL:-https://192.168.1.88:8444/api/telemetry/voltage}
-      - DEVICE_TELEMETRY_API_URL=${DEVICE_TELEMETRY_API_URL:-https://192.168.1.88:8444/api/telemetry/status}
-      - DEVICE_ENROLLMENT_URL=${DEVICE_ENROLLMENT_URL:-https://192.168.1.88:8444/v1/inscripcion}
-      - TIME_ANTENNA_POWER_ON_MINUTES=${TIME_ANTENNA_POWER_ON_MINUTES:-10}
-      - ANTENNA_REST_TIME_MINUTES=${ANTENNA_REST_TIME_MINUTES:-5}
-      - REPORTING_TIME_ON_MINUTES=${REPORTING_TIME_ON_MINUTES:-10}
-      - REPORTING_TIMES=${REPORTING_TIMES:-10:00,14:00,18:00}
-      - CERTIFICATE_RENEWAL_TIME=${CERTIFICATE_RENEWAL_TIME:-14:00}
-      - CERTIFICATE_RENEWAL_WINDOW_DAYS=${CERTIFICATE_RENEWAL_WINDOW_DAYS:-7}
-      - VOLTAGE_TURN_OFF=${VOLTAGE_TURN_OFF:-11.8}
-      - STARLINK_CONNECTION_TIMEOUT_SECONDS=${STARLINK_CONNECTION_TIMEOUT_SECONDS:-420}
-      - STARLINK_CONNECTION_CHECK_INTERVAL_SECONDS=${STARLINK_CONNECTION_CHECK_INTERVAL_SECONDS:-60}
-#    command: detect
+      # Process and storage
+      PYTHONUNBUFFERED: "1"
+      TZ: "${TZ:-America/Guayaquil}"
+      DATABASE_URL: "sqlite:////var/lib/threat_system/threats.db"
+
+      # Shared FIFO and evidence paths
+      FIFO_PIPE_PATH: /var/lib/threat_system/pipe_monitor
+      EVIDENCE_DIR: /var/log/threat_evidence
+
+      # TLS and enrollment
+      STEP_CA_CERT: /app/certs/root_ca.crt
+      STEP_CA_URL: "${STEP_CA_URL:-https://dev.minkafab.com:8443}"
+      FACTORY_CLAIM_SECRET: "${FACTORY_CLAIM_SECRET}"
+      DEVICE_ENROLLMENT_URL: "${DEVICE_ENROLLMENT_URL:-https://192.168.1.88:8444/v1/inscripcion}"
+
+      # API endpoints
+      THREAT_API_URL: "${THREAT_API_URL:-https://192.168.1.88:8444/api/sincronizar}"
+      VOLTAGE_API_URL: "${VOLTAGE_API_URL:-https://192.168.1.88:8444/api/telemetry/voltage}"
+      DEVICE_TELEMETRY_API_URL: "${DEVICE_TELEMETRY_API_URL:-https://192.168.1.88:8444/api/telemetry/status}"
+
+      # Antenna, reporting, and power settings
+      ANTENNA_TYPE: "${ANTENNA_TYPE:-starlink}"
+      TIME_ANTENNA_POWER_ON_MINUTES: "${TIME_ANTENNA_POWER_ON_MINUTES:-10}"
+      ANTENNA_REST_TIME_MINUTES: "${ANTENNA_REST_TIME_MINUTES:-5}"
+      REPORTING_TIME_ON_MINUTES: "${REPORTING_TIME_ON_MINUTES:-10}"
+      REPORTING_TIMES: "${REPORTING_TIMES:-10:00,14:00,18:00}"
+      CERTIFICATE_RENEWAL_TIME: "${CERTIFICATE_RENEWAL_TIME:-14:00}"
+      CERTIFICATE_RENEWAL_WINDOW_DAYS: "${CERTIFICATE_RENEWAL_WINDOW_DAYS:-7}"
+      VOLTAGE_TURN_OFF: "${VOLTAGE_TURN_OFF:-11.8}"
+      STARLINK_CONNECTION_TIMEOUT_SECONDS: "${STARLINK_CONNECTION_TIMEOUT_SECONDS:-420}"
+      STARLINK_CONNECTION_CHECK_INTERVAL_SECONDS: "${STARLINK_CONNECTION_CHECK_INTERVAL_SECONDS:-60}"
 
   analyzer:
-#    build:
-#      context: ./analyzer
-#      dockerfile: Dockerfile
-#    image: bioacustic-analyzer:latest
+    build:
+      context: ./analyzer
+      dockerfile: Dockerfile
     image: ${ANALYZER_IMAGE_REF:-ghcr.io/malbuja10/monitor-threat-system/analyzer:latest}
     container_name: bioacustic-analyzer
     restart: unless-stopped
+    depends_on:
+      - monitor
     devices:
       - "/dev/snd:/dev/snd"
     volumes:
       - /var/lib/threat_system/:/var/lib/threat_system
       - /var/log/threat_evidence:/var/log/threat_evidence
-      - ${MODEL_ROOT:-/var/lib/threat_system/models}/current/perch2:/app/perch2:ro
-      - ${MODEL_ROOT:-/var/lib/threat_system/models}/current/models_assets:/app/models_assets:ro
-      - ${MODEL_ROOT:-/var/lib/threat_system/models}/current/threat_config.yaml:/app/threat_config.yaml:ro
+      - /var/lib/threat_system/models/current/modelos:/app/modelos:ro
+      - /var/lib/threat_system/models/current/threat_config_v2.json:/app/threat_config_v2.json:ro
     environment:
-      - TZ=America/Guayaquil
-      - FIFO_PIPE_PATH=/var/lib/threat_system/pipe_monitor
-      - EVIDENCE_DIR=/var/log/threat_evidence
-      - MIN_EVIDENCE_FREE_MB=256
- #   command: python3 realtime_analyzer.py
+      # Device and inference
+      TZ: "${TZ:-America/Guayaquil}"
+      NUM_WORKERS: "1"
+      TORCH_NUM_THREADS: "1"
+
+      # Mounted model and threat configuration
+      MODELOS_DIR: /app/modelos
+      THREAT_CONFIG_PATH: /app/threat_config_v2.json
+
+      # Shared monitor resources
+      FIFO_PIPE_PATH: /var/lib/threat_system/pipe_monitor
+      EVIDENCE_DIR: /var/log/threat_evidence
+      MIN_EVIDENCE_FREE_MB: "256"
+
+      # Writable caches
+      XDG_CACHE_HOME: /tmp
+      NUMBA_CACHE_DIR: /tmp/numba_cache
+    command: ["--realtime"]
+
+volumes:
+  amenazas-v2-kaggle-cache:
+    name: amenazas-v2-kaggle-cache

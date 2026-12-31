@@ -7,6 +7,8 @@
 *.ogg
 /var/log/threat_evidence/
 analyzer/threat_evidence/
+/dist/model-releases/
+analyzer_old/
 
 # ==========================================
 # 2. Cryptographic Keys & Local Databases

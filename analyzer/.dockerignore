@@ -1,35 +1,5 @@
-# Python cache & temporary files
-**/__pycache__/
+__pycache__/
 *.py[cod]
-*.pyc
-
-# Logs & evidence audio (generated at runtime)
-*.wav
-*.mp3
-threat_evidence/
-logits_log.txt
-*.log
-
-# Backups & macOS metadata
-._*
-.DS_Store
-*.bak
-*.tmp
-*.old
-
-# Environments & Git history
-.venv
-venv
-
-.git
-.gitignore
-.gitattributes
-
-# Exclude heavy Git LFS model assets (managed on host via Git LFS)
-analyzer/models_assets/
-analyzer/perch2/
-*.pth
-*.pkl
-*.pb
-*.data-*
-*.index
+realtime-output/
+processed_audios_amenazas_v2.txt
+failed_audios_amenazas_v2.txt

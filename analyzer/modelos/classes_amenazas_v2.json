@@ -1,0 +1,143 @@
+{
+  "model_name": "Amenazas_V2",
+  "all13_names": [
+    "motosierra",
+    "motocicleta",
+    "perro",
+    "disparo_explosivo",
+    "hacha_machete",
+    "pirotecnia",
+    "voz_humana",
+    "vehiculo_motorizado",
+    "herramienta_maquinaria",
+    "aeronave",
+    "animales_domesticos",
+    "musica",
+    "fondo_natural"
+  ],
+  "names19": [
+    "motosierra",
+    "motoguadania",
+    "pulidora_sierra",
+    "herramienta_impacto",
+    "hacha_machete",
+    "motocicleta",
+    "vehiculo_ligero",
+    "motor_pesado_diesel",
+    "bocina_alarma_sirena",
+    "avion_avioneta",
+    "helicoptero_dron",
+    "disparo_explosivo",
+    "pirotecnia",
+    "voz_humana",
+    "musica",
+    "perro",
+    "ganado_mamifero",
+    "aves_corral",
+    "fondo_natural"
+  ],
+  "groups_13": [
+    [
+      "motosierra",
+      [
+        "motosierra"
+      ]
+    ],
+    [
+      "motocicleta",
+      [
+        "motocicleta"
+      ]
+    ],
+    [
+      "perro",
+      [
+        "perro"
+      ]
+    ],
+    [
+      "disparo_explosivo",
+      [
+        "disparo_explosivo"
+      ]
+    ],
+    [
+      "hacha_machete",
+      [
+        "hacha_machete"
+      ]
+    ],
+    [
+      "pirotecnia",
+      [
+        "pirotecnia"
+      ]
+    ],
+    [
+      "voz_humana",
+      [
+        "voz_humana"
+      ]
+    ],
+    [
+      "vehiculo_motorizado",
+      [
+        "vehiculo_ligero",
+        "motor_pesado_diesel",
+        "bocina_alarma_sirena"
+      ]
+    ],
+    [
+      "herramienta_maquinaria",
+      [
+        "pulidora_sierra",
+        "motoguadania",
+        "herramienta_impacto"
+      ]
+    ],
+    [
+      "aeronave",
+      [
+        "avion_avioneta",
+        "helicoptero_dron"
+      ]
+    ],
+    [
+      "animales_domesticos",
+      [
+        "aves_corral",
+        "ganado_mamifero"
+      ]
+    ],
+    [
+      "musica",
+      [
+        "musica"
+      ]
+    ],
+    [
+      "fondo_natural",
+      [
+        "fondo_natural"
+      ]
+    ]
+  ],
+  "multipliers_oof": {
+    "motosierra": 1.0,
+    "motocicleta": 1.0,
+    "perro": 1.0,
+    "disparo_explosivo": 1.0,
+    "hacha_machete": 1.0,
+    "pirotecnia": 1.0,
+    "voz_humana": 1.0,
+    "vehiculo_motorizado": 1.0,
+    "herramienta_maquinaria": 1.0,
+    "aeronave": 1.0,
+    "animales_domesticos": 1.0,
+    "musica": 1.0,
+    "fondo_natural": 0.6000000238418579
+  },
+  "v1_oof_threshold": 0.35,
+  "boost_moto": 0.85,
+  "bark_mult_default": 1.6
+}
